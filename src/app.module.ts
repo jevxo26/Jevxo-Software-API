@@ -1,9 +1,44 @@
 import { Module } from '@nestjs/common';
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import { TypeOrmModule } from '@nestjs/typeorm';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
+import { UsersModule } from './users/users.module';
+import { AuthModule } from './auth/auth.module';
+import { AdminModule } from './admin/admin.module';
+import { CrmModule } from './crm/crm.module';
+import { HrModule } from './hr/hr.module';
+import { PartnerModule } from './partner/partner.module';
+import { SalesModule } from './sales/sales.module';
+import { ClientModule } from './client/client.module';
 
 @Module({
-  imports: [],
+  imports: [
+    ConfigModule.forRoot({
+      isGlobal: true,
+    }),
+    TypeOrmModule.forRootAsync({
+      imports: [ConfigModule],
+      inject: [ConfigService],
+      useFactory: (configService: ConfigService) => ({
+        type: 'postgres',
+        url: configService.get<string>('DATABASE_URL'),
+        autoLoadEntities: true,
+        synchronize: true, // auto-sync schema for development
+        ssl: {
+          rejectUnauthorized: false, // required for Neon DB
+        },
+      }),
+    }),
+    UsersModule,
+    AuthModule,
+    AdminModule,
+    CrmModule,
+    HrModule,
+    PartnerModule,
+    SalesModule,
+    ClientModule,
+  ],
   controllers: [AppController],
   providers: [AppService],
 })
