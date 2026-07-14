@@ -3,14 +3,17 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
-import { UsersModule } from './users/users.module';
+
 import { AuthModule } from './auth/auth.module';
-import { AdminModule } from './admin/admin.module';
-import { CrmModule } from './crm/crm.module';
-import { HrModule } from './hr/hr.module';
-import { PartnerModule } from './partner/partner.module';
-import { SalesModule } from './sales/sales.module';
-import { ClientModule } from './client/client.module';
+import { NotificationsModule } from './notifications/notifications.module';
+import { UsersModule } from './users/users.module';
+import { RolesModule } from './roles/roles.module';
+// import { AdminModule } from './admin/admin.module';
+// import { CrmModule } from './crm/crm.module';
+// import { HrModule } from './hr/hr.module';
+// import { PartnerModule } from './partner/partner.module';
+// import { SalesModule } from './sales/sales.module';
+// import { ClientModule } from './client/client.module';
 
 @Module({
   imports: [
@@ -30,16 +33,18 @@ import { ClientModule } from './client/client.module';
         },
       }),
     }),
+    NotificationsModule,
     UsersModule,
     AuthModule,
-    AdminModule,
-    CrmModule,
-    HrModule,
-    PartnerModule,
-    SalesModule,
-    ClientModule,
+    RolesModule,
+    // AdminModule,
+    // CrmModule,
+    // HrModule,
+    // PartnerModule,
+    // SalesModule,
+    // ClientModule,
   ],
   controllers: [AppController],
   providers: [AppService],
 })
-export class AppModule {}
+export class AppModule { }
