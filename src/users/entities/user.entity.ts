@@ -10,6 +10,7 @@ import { UserOTP } from './user-otp.entity';
 import { UserDevice } from './user-device.entity';
 import { UserLoginHistory } from './user-login-history.entity';
 import { UserRole } from '../../roles/entities/user-role.entity';
+import { Client } from '../../client/entities/client.entity';
 
 @Entity('users')
 export class User {
@@ -60,6 +61,9 @@ export class User {
 
   @OneToMany(() => UserRole, (userRole) => userRole.user)
   userRoles: UserRole[];
+
+  @OneToMany(() => Client, (client) => client.user)
+  clients: Client[];
 
   @CreateDateColumn()
   createdAt: Date;

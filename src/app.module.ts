@@ -14,6 +14,8 @@ import { RolesModule } from './roles/roles.module';
 // import { PartnerModule } from './partner/partner.module';
 // import { SalesModule } from './sales/sales.module';
 // import { ClientModule } from './client/client.module';
+import { ClientModule } from './client/client.module';
+import { WebsiteModule } from './website/website.module';
 
 @Module({
   imports: [
@@ -37,6 +39,8 @@ import { RolesModule } from './roles/roles.module';
     UsersModule,
     AuthModule,
     RolesModule,
+    ClientModule,
+    WebsiteModule,
     // AdminModule,
     // CrmModule,
     // HrModule,
