@@ -26,5 +26,6 @@ import { WebsiteActivity } from './entities/website-activity.entity';
   ],
   controllers: [WebsiteController],
   providers: [WebsiteService],
+  exports: [WebsiteService],
 })
 export class WebsiteModule {}

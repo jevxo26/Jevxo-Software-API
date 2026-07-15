@@ -17,7 +17,7 @@ import { RolesModule } from './roles/roles.module';
 import { ClientModule } from './client/client.module';
 import { WebsiteModule } from './website/website.module';
 import { SubscripsionModule } from './subscripsion/subscripsion.module';
-// import { BillingModule } from './billing/billing.module';
+// import { RedisModule } from './redis/redis.module';
 
 @Module({
   imports: [
@@ -35,6 +35,9 @@ import { SubscripsionModule } from './subscripsion/subscripsion.module';
         ssl: {
           rejectUnauthorized: false, // required for Neon DB
         },
+        extra: {
+          family: 4,
+        },
       }),
     }),
     NotificationsModule,
@@ -44,6 +47,7 @@ import { SubscripsionModule } from './subscripsion/subscripsion.module';
     ClientModule,
     WebsiteModule,
     SubscripsionModule,
+    // RedisModule,
     // BillingModule,
     // AdminModule,
     // CrmModule,
