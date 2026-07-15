@@ -20,7 +20,7 @@ export class UsersService {
     private readonly securityRepository: Repository<UserSecurity>,
     @InjectRepository(UserSession)
     private readonly sessionRepository: Repository<UserSession>,
-  ) { }
+  ) {}
 
   async create(createUserDto: Partial<User>): Promise<User> {
     const user = this.userRepository.create(createUserDto);
@@ -35,14 +35,32 @@ export class UsersService {
 
   async findAll(): Promise<User[]> {
     return await this.userRepository.find({
-      relations: { profile: true, security: true, notificationSetting: true, sessions: true, otps: true, devices: true, loginHistories: true, passkeys: true },
+      relations: {
+        profile: true,
+        security: true,
+        notificationSetting: true,
+        sessions: true,
+        otps: true,
+        devices: true,
+        loginHistories: true,
+        passkeys: true,
+      },
     });
   }
 
   async findOne(id: string): Promise<User> {
     const user = await this.userRepository.findOne({
       where: { id },
-      relations: { profile: true, security: true, notificationSetting: true, sessions: true, otps: true, devices: true, loginHistories: true, passkeys: true },
+      relations: {
+        profile: true,
+        security: true,
+        notificationSetting: true,
+        sessions: true,
+        otps: true,
+        devices: true,
+        loginHistories: true,
+        passkeys: true,
+      },
     });
     if (!user) {
       throw new NotFoundException(`User with ID ${id} not found`);
@@ -51,7 +69,10 @@ export class UsersService {
   }
 
   async findByEmail(email: string): Promise<User | null> {
-    return await this.userRepository.findOne({ where: { email }, relations: { security: true, passkeys: true } });
+    return await this.userRepository.findOne({
+      where: { email },
+      relations: { security: true, passkeys: true },
+    });
   }
 
   async findByEmailWithPassword(email: string): Promise<User | null> {
@@ -80,7 +101,12 @@ export class UsersService {
   }
 
   // --- OTP Methods ---
-  async createOtp(userId: string, code: string, type: string, expiresInMinutes: number = 15): Promise<UserOTP> {
+  async createOtp(
+    userId: string,
+    code: string,
+    type: string,
+    expiresInMinutes: number = 15,
+  ): Promise<UserOTP> {
     const expiresAt = new Date();
     expiresAt.setMinutes(expiresAt.getMinutes() + expiresInMinutes);
 
@@ -130,7 +156,11 @@ export class UsersService {
   }
 
   // --- Session Methods ---
-  async createSession(userId: string, refreshToken: string, expiresInDays: number = 7): Promise<UserSession> {
+  async createSession(
+    userId: string,
+    refreshToken: string,
+    expiresInDays: number = 7,
+  ): Promise<UserSession> {
     const expiresAt = new Date();
     expiresAt.setDate(expiresAt.getDate() + expiresInDays);
 

@@ -1,4 +1,12 @@
-import { Controller, Get, Post, Body, Param, ParseIntPipe, ParseUUIDPipe } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Param,
+  ParseIntPipe,
+  ParseUUIDPipe,
+} from '@nestjs/common';
 import { RolesService } from './roles.service';
 import { CreateRoleDto } from './dto/create-role.dto';
 import { AssignPermissionsDto } from './dto/assign-permissions.dto';
@@ -30,7 +38,11 @@ export class RolesController {
   ) {
     // We are passing a dummy system user id 'system' for now
     // In a real scenario, this would come from the JWT Payload (req.user.id)
-    return await this.rolesService.assignPermissionsToRole(id, assignPermissionsDto.permissionIds, 'system');
+    return await this.rolesService.assignPermissionsToRole(
+      id,
+      assignPermissionsDto.permissionIds,
+      'system',
+    );
   }
 
   @Post('users/:userId/assign')
@@ -38,6 +50,9 @@ export class RolesController {
     @Param('userId', ParseUUIDPipe) userId: string,
     @Body() assignRoleDto: AssignRoleDto,
   ) {
-    return await this.rolesService.assignRoleToUser(userId, assignRoleDto.roleId);
+    return await this.rolesService.assignRoleToUser(
+      userId,
+      assignRoleDto.roleId,
+    );
   }
 }

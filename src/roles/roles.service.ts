@@ -51,7 +51,11 @@ export class RolesService {
   }
 
   // --- Assign Permissions ---
-  async assignPermissionsToRole(roleId: number, permissionIds: number[], userId: string = 'system'): Promise<RolePermission[]> {
+  async assignPermissionsToRole(
+    roleId: number,
+    permissionIds: number[],
+    userId: string = 'system',
+  ): Promise<RolePermission[]> {
     const role = await this.findOneRole(roleId);
 
     // Clear existing permissions for simplicity (or we can diff them)
@@ -59,14 +63,16 @@ export class RolesService {
 
     const rolePermissions: RolePermission[] = [];
     for (const permId of permissionIds) {
-      const permission = await this.permissionRepo.findOne({ where: { id: permId } });
+      const permission = await this.permissionRepo.findOne({
+        where: { id: permId },
+      });
       if (permission) {
         const rp = this.rolePermissionRepo.create({
           roleId: role.id,
           permissionId: permission.id,
         });
         rolePermissions.push(rp);
-        
+
         // Log action
         await this.permissionLogRepo.save(
           this.permissionLogRepo.create({
@@ -90,7 +96,9 @@ export class RolesService {
     // Optional: remove existing roles if user can only have one role,
     // or just add to collection if multiple roles supported.
     // Assuming multiple roles supported:
-    const existing = await this.userRoleRepo.findOne({ where: { userId, roleId: role.id } });
+    const existing = await this.userRoleRepo.findOne({
+      where: { userId, roleId: role.id },
+    });
     if (existing) {
       return existing;
     }

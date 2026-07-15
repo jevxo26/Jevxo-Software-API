@@ -26,17 +26,18 @@ import { PermissionLogsController } from './permission-logs.controller';
       PermissionLog,
     ]),
   ],
-  providers: [
-    RolesService,
-    PermissionsService,
-    PermissionLogsService,
-  ],
+  providers: [RolesService, PermissionsService, PermissionLogsService],
   controllers: [
     RolesController,
     ModulesController,
     PermissionsController,
     PermissionLogsController,
   ],
-  exports: [TypeOrmModule, RolesService, PermissionsService, PermissionLogsService],
+  exports: [
+    TypeOrmModule,
+    RolesService,
+    PermissionsService,
+    PermissionLogsService,
+  ],
 })
 export class RolesModule {}

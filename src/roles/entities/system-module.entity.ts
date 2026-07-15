@@ -1,7 +1,6 @@
 import { Entity, PrimaryGeneratedColumn, Column, OneToMany } from 'typeorm';
 import { Permission } from './permission.entity';
 
-
 @Entity('system_module')
 export class SystemModule {
   @PrimaryGeneratedColumn()

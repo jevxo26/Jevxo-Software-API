@@ -1,4 +1,9 @@
-import { Injectable, UnauthorizedException, BadRequestException, InternalServerErrorException } from '@nestjs/common';
+import {
+  Injectable,
+  UnauthorizedException,
+  BadRequestException,
+  InternalServerErrorException,
+} from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { UsersService } from '../users/users.service';
 import { NotificationsService } from '../notifications/notifications.service';
@@ -24,7 +29,9 @@ export class AuthService {
   ) {}
 
   async register(createUserDto: any) {
-    const existingUser = await this.usersService.findByEmail(createUserDto.email);
+    const existingUser = await this.usersService.findByEmail(
+      createUserDto.email,
+    );
     if (existingUser) {
       throw new BadRequestException('User with this email already exists');
     }
@@ -53,10 +60,10 @@ export class AuthService {
   async login(user: any) {
     const payload = { email: user.email, sub: user.id, roleId: user.roleId };
     const access_token = this.jwtService.sign(payload);
-    
+
     // Generate a secure refresh token
     const refresh_token = crypto.randomBytes(40).toString('hex');
-    
+
     // Save to UserSession table (expires in 7 days by default)
     await this.usersService.createSession(user.id, refresh_token, 7);
 
@@ -77,12 +84,12 @@ export class AuthService {
     await this.usersService.createOtp(user.id, token, 'MAGIC_LINK', 15);
 
     const magicLinkUrl = `http://localhost:3000/auth/magic-link/verify?token=${token}`;
-    
+
     // Simulate sending email
     await this.notificationsService.sendEmail(
       email,
       'Your Magic Login Link',
-      `Click here to login: ${magicLinkUrl}`
+      `Click here to login: ${magicLinkUrl}`,
     );
 
     return { message: 'Magic link has been sent to your email' };
@@ -107,19 +114,19 @@ export class AuthService {
     }
     const code = Math.floor(100000 + Math.random() * 900000).toString();
     await this.usersService.createOtp(user.id, code, 'LOGIN_OTP', 10);
-    
+
     // Send to Email
     await this.notificationsService.sendEmail(
       user.email,
       'Your Login OTP',
-      `Your verification code is: ${code}`
+      `Your verification code is: ${code}`,
     );
 
     // Send to SMS if user has a phone number
     if (user.phone) {
       await this.notificationsService.sendSms(
         user.phone,
-        `Your verification code is: ${code}`
+        `Your verification code is: ${code}`,
       );
     }
 
@@ -130,7 +137,11 @@ export class AuthService {
     const user = await this.usersService.findByEmail(email);
     if (!user) throw new UnauthorizedException('Invalid email or OTP');
     const otp = await this.usersService.findOtpByCode(code, 'LOGIN_OTP');
-    if (!otp || otp.userId !== user.id || new Date() > new Date(otp.expiresAt)) {
+    if (
+      !otp ||
+      otp.userId !== user.id ||
+      new Date() > new Date(otp.expiresAt)
+    ) {
       if (otp) await this.usersService.deleteOtp(otp.id);
       throw new UnauthorizedException('Invalid or expired OTP');
     }
@@ -148,10 +159,11 @@ export class AuthService {
       rpID,
       userName: user.email,
       attestationType: 'none',
-      excludeCredentials: user.passkeys?.map(pk => ({
-        id: pk.credentialId,
-        transports: JSON.parse(pk.transports || '[]'),
-      })) || [],
+      excludeCredentials:
+        user.passkeys?.map((pk) => ({
+          id: pk.credentialId,
+          transports: JSON.parse(pk.transports || '[]'),
+        })) || [],
     });
 
     await this.usersService.setCurrentChallenge(user.id, options.challenge);
@@ -174,7 +186,7 @@ export class AuthService {
 
       if (verification.verified && verification.registrationInfo) {
         const { credential } = verification.registrationInfo;
-        
+
         await this.usersService.savePasskey(user.id, {
           credentialId: credential.id,
           publicKey: credential.publicKey, // simplewebauthn returns Uint8Array which TypeORM bytea accepts
@@ -200,7 +212,7 @@ export class AuthService {
 
     const options = await generateAuthenticationOptions({
       rpID,
-      allowCredentials: user.passkeys.map(pk => ({
+      allowCredentials: user.passkeys.map((pk) => ({
         id: pk.credentialId,
         transports: JSON.parse(pk.transports || '[]'),
       })),
@@ -216,7 +228,9 @@ export class AuthService {
       throw new UnauthorizedException('Invalid authentication session');
     }
 
-    const passkey = user.passkeys?.find(pk => pk.credentialId === response.id);
+    const passkey = user.passkeys?.find(
+      (pk) => pk.credentialId === response.id,
+    );
     if (!passkey) {
       throw new UnauthorizedException('Passkey not recognized');
     }
@@ -236,7 +250,10 @@ export class AuthService {
       });
 
       if (verification.verified) {
-        await this.usersService.updatePasskeyCounter(passkey.id, verification.authenticationInfo.newCounter);
+        await this.usersService.updatePasskeyCounter(
+          passkey.id,
+          verification.authenticationInfo.newCounter,
+        );
         await this.usersService.setCurrentChallenge(user.id, '');
         return this.login(user);
       }
@@ -249,7 +266,8 @@ export class AuthService {
 
   // --- Refresh & Logout ---
   async refresh(refreshToken: string) {
-    if (!refreshToken) throw new UnauthorizedException('Refresh token is required');
+    if (!refreshToken)
+      throw new UnauthorizedException('Refresh token is required');
 
     const session = await this.usersService.findSessionByToken(refreshToken);
     if (!session || new Date() > new Date(session.expiresAt)) {
@@ -279,26 +297,30 @@ export class AuthService {
     const user = await this.usersService.findByEmail(email);
     if (!user) {
       // Don't leak that the user doesn't exist
-      return { message: 'If that email exists, a password reset link has been sent.' };
+      return {
+        message: 'If that email exists, a password reset link has been sent.',
+      };
     }
 
     const code = Math.floor(100000 + Math.random() * 900000).toString();
     await this.usersService.createOtp(user.id, code, 'PASSWORD_RESET', 15);
-    
+
     await this.notificationsService.sendEmail(
       user.email,
       'Password Reset Request',
-      `Your password reset code is: ${code}`
+      `Your password reset code is: ${code}`,
     );
 
     if (user.phone) {
       await this.notificationsService.sendSms(
         user.phone,
-        `Your password reset code is: ${code}`
+        `Your password reset code is: ${code}`,
       );
     }
 
-    return { message: 'If that email exists, a password reset link has been sent.' };
+    return {
+      message: 'If that email exists, a password reset link has been sent.',
+    };
   }
 
   async verifyPasswordReset(email: string, code: string, newPassword: string) {
@@ -306,14 +328,18 @@ export class AuthService {
     if (!user) throw new UnauthorizedException('Invalid email or code');
 
     const otp = await this.usersService.findOtpByCode(code, 'PASSWORD_RESET');
-    if (!otp || otp.userId !== user.id || new Date() > new Date(otp.expiresAt)) {
+    if (
+      !otp ||
+      otp.userId !== user.id ||
+      new Date() > new Date(otp.expiresAt)
+    ) {
       if (otp) await this.usersService.deleteOtp(otp.id);
       throw new UnauthorizedException('Invalid or expired code');
     }
 
     const salt = await bcrypt.genSalt();
     const hashedPassword = await bcrypt.hash(newPassword, salt);
-    
+
     await this.usersService.update(user.id, { password: hashedPassword });
     await this.usersService.deleteOtp(otp.id);
 

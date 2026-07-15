@@ -1,7 +1,13 @@
-import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, OneToMany, JoinColumn } from 'typeorm';
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  ManyToOne,
+  OneToMany,
+  JoinColumn,
+} from 'typeorm';
 import { SystemModule } from './system-module.entity';
 import { RolePermission } from './role-permission.entity';
-
 
 @Entity('permission')
 export class Permission {
@@ -21,6 +27,9 @@ export class Permission {
   @Column({ type: 'text', nullable: true })
   description: string;
 
-  @OneToMany(() => RolePermission, (rolePermission: RolePermission) => rolePermission.permission)
+  @OneToMany(
+    () => RolePermission,
+    (rolePermission: RolePermission) => rolePermission.permission,
+  )
   rolePermissions: RolePermission[];
 }

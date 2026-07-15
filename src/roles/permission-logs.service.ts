@@ -24,7 +24,12 @@ export class PermissionLogsService {
     return log;
   }
 
-  async create(userId: string, roleId: number, permissionId: number, action: string): Promise<PermissionLog> {
+  async create(
+    userId: string,
+    roleId: number,
+    permissionId: number,
+    action: string,
+  ): Promise<PermissionLog> {
     const log = this.permissionLogRepository.create({
       userId,
       roleId,

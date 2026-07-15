@@ -17,7 +17,7 @@ import { RolesModule } from './roles/roles.module';
 import { ClientModule } from './client/client.module';
 import { WebsiteModule } from './website/website.module';
 import { SubscripsionModule } from './subscripsion/subscripsion.module';
-import { BillingModule } from './billing/billing.module';
+// import { BillingModule } from './billing/billing.module';
 
 @Module({
   imports: [
@@ -44,7 +44,7 @@ import { BillingModule } from './billing/billing.module';
     ClientModule,
     WebsiteModule,
     SubscripsionModule,
-    BillingModule,
+    // BillingModule,
     // AdminModule,
     // CrmModule,
     // HrModule,
@@ -55,4 +55,4 @@ import { BillingModule } from './billing/billing.module';
   controllers: [AppController],
   providers: [AppService],
 })
-export class AppModule { }
+export class AppModule {}

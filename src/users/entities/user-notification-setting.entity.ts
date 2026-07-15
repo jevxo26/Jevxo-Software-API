@@ -1,4 +1,12 @@
-import { Entity, PrimaryGeneratedColumn, Column, OneToOne, JoinColumn, CreateDateColumn, UpdateDateColumn } from 'typeorm';
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  OneToOne,
+  JoinColumn,
+  CreateDateColumn,
+  UpdateDateColumn,
+} from 'typeorm';
 import { User } from './user.entity';
 
 @Entity('user_notification_settings')
@@ -9,7 +17,9 @@ export class UserNotificationSetting {
   @Column({ type: 'uuid' })
   userId: string;
 
-  @OneToOne(() => User, (user) => user.notificationSetting, { onDelete: 'CASCADE' })
+  @OneToOne(() => User, (user) => user.notificationSetting, {
+    onDelete: 'CASCADE',
+  })
   @JoinColumn({ name: 'userId' })
   user: User;
 
